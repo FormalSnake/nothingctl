@@ -120,8 +120,9 @@ impl State {
                 }
             }
             SPATIAL_REPLY if !model.spatial.is_empty() => {
-                if let (Some(mode), Some(head)) = (f.byte(8), f.byte(9)) {
-                    self.spatial = Some([mode, head]);
+                // Models without head tracking may send the mode alone.
+                if let Some(mode) = f.byte(8) {
+                    self.spatial = Some([mode, f.byte(9).unwrap_or(0)]);
                 }
             }
             ADVANCED_EQ_REPLY => {

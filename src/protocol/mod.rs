@@ -235,7 +235,7 @@ mod golden {
 #[cfg(test)]
 mod decode {
     use super::frame::crc16;
-    use super::model::{B175, B189, B190, B192, Model};
+    use super::model::{B175, B189, B190, B192, B197, Model};
     use super::parser::Parser;
     use super::state::{State, snapshot};
 
@@ -461,6 +461,15 @@ mod decode {
         feed_for(&B190, &mut s, &reply(0x404F, &[0x01, 0x01]));
         assert_eq!(json(&B190, &s)["spatial"]["mode"], serde_json::Value::Null, "head tracked is not offered");
         assert_eq!(json(&B192, &s)["spatial"], serde_json::Value::Null);
+    }
+
+    #[test]
+    fn spatial_reply_without_head_byte() {
+        let mut s = State::default();
+        feed_for(&B197, &mut s, &reply(0x404F, &[0x01]));
+        assert_eq!(json(&B197, &s)["spatial"]["mode"], "fixed");
+        feed_for(&B197, &mut s, &reply(0x404F, &[0x00]));
+        assert_eq!(json(&B197, &s)["spatial"]["mode"], "off");
     }
 
     #[test]

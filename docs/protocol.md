@@ -28,7 +28,10 @@ Model identification (index page, before the B175 page loads):
 - Port opened with `baudRate: 9600`. ear-web writes nothing to this port. It
   reads until a chunk exactly 7 bytes long arrives, takes bytes 4..6 of that
   chunk as a 3-byte model id (hex, upper-cased), closes the port. Bytes 0..3
-  are not checked.
+  are not checked. nothingctl parses the stream instead: messages are group,
+  code, big-endian length, data, and the model id is group 3, code 1. A CMF
+  Buds 2 (B197) often sends it in one chunk with the message after it, and its
+  battery message (group 3, code 3) is 7 bytes long too.
 - B175 model ids: `563DA5` (green), `73C9EB` (white), `1EFB39` (black). Any of
   them routes to `MainControl_forretress`.
 - Before scanning, the index page calls Web Serial `port.forget()` on every
@@ -204,7 +207,7 @@ Tags: **safe read**, **setting write**, **risky**.
 | Gestures read | `0xC018` | none | `0x4018`. Byte 8 = record count N. Record i at 9+4i: device, button, gesture, action. | safe read |
 | Gesture set | `0xF003` | `01 06 <button> <gesture> <action>` | none handled | setting write |
 | UTC time | `0xF00A` | 4 bytes, Unix seconds big-endian | none handled | setting write (sent automatically on connect) |
-| Spatial audio read | `0xC04F` | none | `0x404F`. Byte 8 = mode, byte 9 = head tracking. | safe read |
+| Spatial audio read | `0xC04F` | none | `0x404F`. Byte 8 = mode, byte 9 = head tracking (absent on B197, which sends the mode alone). | safe read |
 | Spatial audio set | `0xF052` | `<mode> <head>` | none handled | setting write |
 | Personal sound (Audiodo) read | `0xC05A` | none | `0x405A` reply and `0xE019` push. Byte 8 = 1 on. | safe read |
 | Personal sound (Audiodo) set | `0xF05C` | `01` on, `00` off | none handled | setting write |
